@@ -1,0 +1,7 @@
+/.direnv/
+/node_modules/
+/.vercel/
+
+node_modules/
+dist/
+.astro/

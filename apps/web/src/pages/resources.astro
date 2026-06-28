@@ -1,0 +1,107 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+const resources = [
+  {
+    title: "Language design notes",
+    description:
+      "The reasoning behind the core decisions: ownership, error model, and module boundaries.",
+    meta: "design",
+    href: "https://docs.veyr.dev",
+    external: true,
+  },
+  {
+    title: "Roadmap",
+    description:
+      "What is being worked on now, what is deferred, and what is intentionally out of scope.",
+    meta: "planning",
+    href: "https://codeberg.org/veyr-lang/veyr",
+    external: true,
+  },
+  {
+    title: "Release notes",
+    description:
+      "Changes between compiler snapshots, with notes on breaking changes and migrations.",
+    meta: "changelog",
+    href: "https://codeberg.org/veyr-lang/veyr/releases",
+    external: true,
+  },
+  {
+    title: "Examples",
+    description: "Small, self-contained programs that show idiomatic veyr for realistic tasks.",
+    meta: "code",
+    href: "https://docs.veyr.dev",
+    external: true,
+  },
+  {
+    title: "Toolchain notes",
+    description:
+      "How the compiler, package tool, and test runner fit together on the command line.",
+    meta: "tooling",
+    href: "https://docs.veyr.dev",
+    external: true,
+  },
+  {
+    title: "Contributing guide",
+    description: "How to build the compiler from source, run the test suite, and propose changes.",
+    meta: "contributing",
+    href: "https://codeberg.org/veyr-lang/veyr",
+    external: true,
+  },
+  {
+    title: "Architecture notes",
+    description: "Internal structure of the compiler: front end, IR, and the LLVM backend.",
+    meta: "internals",
+    href: "https://docs.veyr.dev",
+    external: true,
+  },
+];
+---
+
+<SiteLayout
+  title="Resources - veyr"
+  description="Design notes, roadmap, examples, and toolchain documentation for the veyr language."
+>
+  <main class="page-main">
+    <section class="page-hero" aria-labelledby="resources-title">
+      <div class="section-shell">
+        <div class="section-header">
+          <div class="section-index">Resources</div>
+          <h1 class="section-title" id="resources-title">
+            Notes, references, and project documentation
+          </h1>
+          <p class="section-description">
+            A small index of the material around the language. Most of this is early and will move
+            into the docs app as it stabilizes.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Resource index">
+      <div class="section-shell">
+        <div class="resource-grid resource-page-grid">
+          {
+            resources.map((resource) => (
+              <a
+                class="resource-card"
+                href={resource.href}
+                target={resource.external ? "_blank" : undefined}
+                rel={resource.external ? "noopener noreferrer" : undefined}
+              >
+                <div class="resource-card-head">
+                  <h2 class="resource-title">{resource.title}</h2>
+                  <svg class="card-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 17 17 7M9 7h8v8" />
+                  </svg>
+                </div>
+                <p class="resource-copy">{resource.description}</p>
+                <span class="resource-meta">{resource.meta}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+</SiteLayout>

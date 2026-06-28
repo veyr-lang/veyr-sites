@@ -1,0 +1,426 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+const sample = `module examples.asset_cache
+
+use std.fs
+use std.path.{Path}
+use core.result.{Result}
+
+error LoadError {
+  missing
+  invalid_format
+  out_of_memory
+}
+
+pub struct EntityHandle {
+  id: uint32
+  generation: uint32
+}
+
+pub fn load_asset(path: Path, arena: mut ref Arena) -> Result[Asset, LoadError] {
+  let bytes = fs.read(path)?
+  return Asset.decode(bytes, arena)
+}`;
+
+const keywords = new Set([
+  "module",
+  "use",
+  "pub",
+  "fn",
+  "let",
+  "mut",
+  "ref",
+  "struct",
+  "enum",
+  "error",
+  "return",
+  "if",
+  "else",
+  "match",
+  "for",
+  "while",
+  "import",
+  "const",
+]);
+
+const types = new Set([
+  "uint8",
+  "uint16",
+  "uint32",
+  "uint64",
+  "int8",
+  "int16",
+  "int32",
+  "int64",
+  "usize",
+  "bool",
+  "f32",
+  "f64",
+  "Path",
+  "Result",
+  "Asset",
+  "Arena",
+  "LoadError",
+  "EntityHandle",
+]);
+
+interface Token {
+  text: string;
+  kind: string;
+}
+
+const tokenizeLine = (line: string): Token[] => {
+  const tokens: Token[] = [];
+  const pattern =
+    /(\/\/.*$)|("(?:[^"\\]|\\.)*")|(\b\d+\b)|([A-Za-z_][A-Za-z0-9_]*)|(\s+)|([^\sA-Za-z0-9_]+)/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(line)) !== null) {
+    const [text, comment, str, num, word, space] = match;
+    if (comment) tokens.push({ text, kind: "comment" });
+    else if (str) tokens.push({ text, kind: "string" });
+    else if (num) tokens.push({ text, kind: "number" });
+    else if (word) {
+      if (keywords.has(word)) tokens.push({ text, kind: "keyword" });
+      else if (types.has(word) || /^[A-Z]/.test(word)) tokens.push({ text, kind: "type" });
+      else tokens.push({ text, kind: "ident" });
+    } else if (space) tokens.push({ text, kind: "space" });
+    else tokens.push({ text, kind: "punct" });
+  }
+
+  return tokens;
+};
+
+const codeLines = sample.split("\n").map((line, index) => ({
+  number: index + 1,
+  tokens: tokenizeLine(line),
+}));
+
+const escaped: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => escaped[char] ?? char);
+
+const highlightToken = (token: Token) =>
+  '<span class="token-' + token.kind + '">' + escapeHtml(token.text) + "</span>";
+
+const highlightedCode = codeLines
+  .map(
+    (line) =>
+      '<span class="code-line"><span class="line-number">' +
+      line.number +
+      '</span><span class="line-source">' +
+      line.tokens.map(highlightToken).join("") +
+      "</span></span>",
+  )
+  .join("");
+
+const features = [
+  {
+    icon: "ok",
+    title: "Safe by default",
+    description:
+      "The default path is memory-safe. You opt into lower-level operations deliberately, never by accident.",
+  },
+  {
+    icon: "!",
+    title: "Explicit unsafe boundaries",
+    description:
+      "Unsafe regions are marked and contained, so reviewers know exactly where the guarantees end.",
+  },
+  {
+    icon: "err",
+    title: "Typed recoverable errors",
+    description:
+      "Errors are values with named variants. Recovery is part of the signature, not a hidden side channel.",
+  },
+  {
+    icon: "{}",
+    title: "Local inference, explicit public APIs",
+    description:
+      "Inference stays inside function bodies. Public surfaces are written out so module contracts are clear.",
+  },
+];
+
+const scopeItems = [
+  "Native command-line tools",
+  "Game-adjacent programs and asset pipelines",
+  "Compiler and toolchain work",
+  "Reverse-engineering utilities",
+  "Binary parsing and inspection",
+  "Standard-library and runtime code",
+];
+
+const libraryTiers = [
+  {
+    namespace: "core.*",
+    label: "Freestanding substrate",
+    description:
+      "The minimal layer that assumes no operating system. Suitable for runtimes, embedded targets, and the compiler itself.",
+    items: ["core.mem", "core.result", "core.slice", "core.intrinsics"],
+  },
+  {
+    namespace: "std.*",
+    label: "Hosted, batteries-included",
+    description:
+      "A pure-veyr standard library for hosted environments: files, paths, processes, and common data structures.",
+    items: ["std.fs", "std.path", "std.io", "std.collections"],
+  },
+  {
+    namespace: "vendor.*",
+    label: "External C bindings",
+    description:
+      "Curated bindings to established C libraries, kept separate so the boundary with foreign code is always visible.",
+    items: ["vendor.libc", "vendor.zlib", "vendor.sdl", "vendor.llvm"],
+  },
+];
+
+const pipelineStages = ["source", "parse", "check", "IR", "LLVM", "native artifact"];
+
+const resources = [
+  {
+    title: "Install / toolchain",
+    description: "Set up the compiler and toolchain on your machine. Packaging is still early.",
+    href: "https://docs.veyr.dev",
+    meta: "docs",
+    external: true,
+  },
+  {
+    title: "Language tour",
+    description: "A guided walk through the core syntax, types, errors, and module system.",
+    href: "https://docs.veyr.dev",
+    meta: "docs",
+    external: true,
+  },
+  {
+    title: "Design notes",
+    description: "The reasoning behind the boundaries: why things are the way they are.",
+    href: "/resources",
+    meta: "resources",
+  },
+];
+---
+
+<SiteLayout>
+  <main class="page-main">
+    <section class="hero-section" aria-labelledby="hero-title">
+      <div class="hero-shell">
+        <div>
+          <span class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            Compiler in active development
+          </span>
+          <h1 class="hero-title" id="hero-title">
+            A systems language for explicit native software.
+          </h1>
+          <p class="hero-copy">
+            veyr is a self-hosting systems language for people who want direct control, clear
+            diagnostics, and practical native tooling without turning every program into a ceremony.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://docs.veyr.dev">
+              Read the docs
+              <span aria-hidden="true">-&gt;</span>
+            </a>
+            <a class="button" href="/resources">View resources</a>
+          </div>
+        </div>
+
+        <figure class="code-panel">
+          <div class="code-header">
+            <span class="code-filename">asset_cache.vy</span>
+            <div class="window-dots" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+
+          <div class="code-scroll">
+            <pre><code set:html={highlightedCode} /></pre>
+          </div>
+
+          <figcaption class="code-caption">
+            // Illustrative syntax - language surface is still evolving.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="principles-title">
+      <div class="section-shell">
+        <div class="section-header">
+          <div class="section-index">01 - Principles</div>
+          <h2 class="section-title" id="principles-title">Designed around explicit boundaries</h2>
+          <p class="section-description">
+            Behavior you can read off the page. The interesting parts of a program - ownership,
+            failure, and unsafety - are written down, not inferred away.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          {
+            features.map((feature) => (
+              <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">
+                  {feature.icon}
+                </span>
+                <h3 class="card-title">{feature.title}</h3>
+                <p class="card-copy">{feature.description}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="scope-title">
+      <div class="section-shell scope-layout">
+        <div class="section-header">
+          <div class="section-index">02 - Scope</div>
+          <h2 class="section-title" id="scope-title">Built for real native work</h2>
+          <p class="section-description">
+            veyr is a language, not a framework. It is meant for the kinds of programs that need to
+            talk to the machine directly.
+          </p>
+        </div>
+
+        <ul class="scope-grid">
+          {
+            scopeItems.map((item) => (
+              <li class="scope-item">
+                <span class="scope-dot" aria-hidden="true" />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="content-section restraint-section" aria-labelledby="restraint-title">
+      <div class="section-shell">
+        <div class="section-header">
+          <div class="section-index">03 - Restraint</div>
+          <h2 class="section-title" id="restraint-title">A small but deliberate surface</h2>
+          <p class="section-description">
+            Features are added when they earn their place - when they serve the compiler, the
+            standard library, the package tool, the test runner, or realistic command-line programs.
+            Nothing ships to look impressive.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="tiers-title">
+      <div class="section-shell">
+        <div class="section-header">
+          <div class="section-index">04 - Library tiers</div>
+          <h2 class="section-title" id="tiers-title">Three layers, clearly separated</h2>
+          <p class="section-description">
+            The library is organized into tiers so it stays obvious what depends on the host, what
+            is pure veyr, and what reaches into external C.
+          </p>
+        </div>
+
+        <div class="library-grid">
+          {
+            libraryTiers.map((tier) => (
+              <article class="tier-card">
+                <div class="tier-header">
+                  <div class="tier-namespace">{tier.namespace}</div>
+                  <div class="tier-label">{tier.label}</div>
+                </div>
+                <div class="tier-body">
+                  <p class="card-copy">{tier.description}</p>
+                  <ul class="tier-items">
+                    {tier.items.map((item) => (
+                      <li class="tier-item">
+                        <span class="tier-dot" aria-hidden="true" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="pipeline-title">
+      <div class="section-shell">
+        <div class="section-header">
+          <div class="section-index">05 - Toolchain path</div>
+          <h2 class="section-title" id="pipeline-title">From source to native artifact</h2>
+          <p class="section-description">
+            A single, predictable pipeline. Each stage has a defined input and output, which keeps
+            diagnostics precise and the compiler approachable.
+          </p>
+        </div>
+
+        <div class="pipeline-card">
+          <ol class="pipeline">
+            {
+              pipelineStages.map((stage, index) => (
+                <li>
+                  <span
+                    class:list={[
+                      "pipeline-stage",
+                      index === pipelineStages.length - 1 && "pipeline-stage-final",
+                    ]}
+                  >
+                    {stage}
+                  </span>
+                  {index < pipelineStages.length - 1 ? (
+                    <span class="pipeline-arrow" aria-hidden="true">
+                      &gt;
+                    </span>
+                  ) : null}
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="start-title">
+      <div class="section-shell">
+        <div class="section-header">
+          <div class="section-index">06 - Start here</div>
+          <h2 class="section-title" id="start-title">Where to go next</h2>
+        </div>
+
+        <div class="resource-grid">
+          {
+            resources.map((resource) => (
+              <a
+                class="resource-card"
+                href={resource.href}
+                target={resource.external ? "_blank" : undefined}
+                rel={resource.external ? "noopener noreferrer" : undefined}
+              >
+                <div class="resource-card-head">
+                  <h3 class="resource-title">{resource.title}</h3>
+                  <svg class="card-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 17 17 7M9 7h8v8" />
+                  </svg>
+                </div>
+                <p class="resource-copy">{resource.description}</p>
+                <span class="resource-meta">{resource.meta}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+</SiteLayout>

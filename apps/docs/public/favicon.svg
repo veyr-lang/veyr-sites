@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Veyr docs">
+  <rect width="64" height="64" rx="14" fill="#071017" />
+  <path d="M14 16h9l9 28 9-28h9L36 48h-8L14 16Z" fill="#29d79d" />
+  <path d="M18 52h28" stroke="#f4fff9" stroke-width="4" stroke-linecap="round" />
+</svg>

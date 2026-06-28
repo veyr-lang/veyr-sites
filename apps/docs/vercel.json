@@ -1,0 +1,6 @@
+{
+  "installCommand": "cd ../.. && npm install -g --ignore-scripts=false @nubjs/nub@0.2.0 && nub ci",
+  "buildCommand": "cd ../.. && nub run build:docs",
+  "outputDirectory": "dist",
+  "framework": "astro"
+}

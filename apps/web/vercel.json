@@ -1,0 +1,26 @@
+{
+  "installCommand": "cd ../.. && npm install -g --ignore-scripts=false @nubjs/nub@0.2.0 && nub ci",
+  "buildCommand": "cd ../.. && nub run build:web",
+  "outputDirectory": "dist",
+  "framework": "astro",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "veyr-lang.org" }],
+      "destination": "https://veyr.dev/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.veyr-lang.org" }],
+      "destination": "https://veyr.dev/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.veyr.dev" }],
+      "destination": "https://veyr.dev/$1",
+      "permanent": true
+    }
+  ]
+}

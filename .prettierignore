@@ -1,0 +1,5 @@
+.direnv/
+.vercel/
+dist/
+node_modules/
+lock.yaml
